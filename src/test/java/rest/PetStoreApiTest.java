@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,19 +17,51 @@ import rest.extensions.RestAssuredExtension;
 
 import static org.assertj.core.api.Assertions.*;
 
+@Tag("pets")
 @ExtendWith(RestAssuredExtension.class)
 class PetStoreApiTest
 {
     @Nested
     @DisplayName("Search pets by status")
-    class PetStoreSearchTest
+    class PetStoreSearchByStatusTest
     {
-        @ParameterizedTest(name = "should search for pets by {0} status")
+        @DisplayName("should find pets by status")
+        @ParameterizedTest(name = "{0}")
         @EnumSource(Pet.StatusEnum.class)
         void shouldSearchForPetsByStatus(Pet.StatusEnum status, PetApi petApi)
         {
             List<Pet> pets = petApi.findPetsByStatus()
                     .statusQuery(status)
+                    .respSpec(r -> r.expectStatusCode(200))
+                    .executeAs(Response::thenReturn);
+
+            assertThat(pets).isNotEmpty();
+        }
+
+        @Test
+        @DisplayName("should not find pets by unknown status")
+        void shouldNotReturnPetsByUnknownStatus(PetApi petApi)
+        {
+            List<Pet> pets = petApi.findPetsByStatus()
+                    .statusQuery("unknown_status")
+                    .respSpec(r -> r.expectStatusCode(200))
+                    .executeAs(Response::thenReturn);
+
+            assertThat(pets).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("Search pets by tags")
+    class PetStoreSearchByTagsTest
+    {
+        @Test
+        @DisplayName("should find pets by tag")
+        void shouldSearchForPetsByTag(PetApi petApi)
+        {
+            List<Pet> pets = petApi.findPetsByTags()
+                    .tagsQuery("tag1")
+                    .respSpec(r -> r.expectStatusCode(200))
                     .executeAs(Response::thenReturn);
 
             assertThat(pets).isNotEmpty();
