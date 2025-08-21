@@ -1,5 +1,8 @@
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+
 plugins {
     id 'java'
+    id 'org.openapi.generator' version '7.14.0'
 }
 
 group = 'demo.testing'
@@ -9,12 +12,83 @@ repositories {
     mavenCentral()
 }
 
+ext {
+    assertj_version = "3.27.4"
+    gson_fire_version = "1.9.0"
+    gson_version = "2.10.1"
+    hibernate_validator_version = "9.0.1.Final"
+    jakarta_annotation_version = "3.0.0"
+    jakarta_validation_version = "3.1.1"
+    junit_version = "5.10.3"
+    okio_version = "3.6.0"
+    rest_assured_version = "5.5.6"
+
+    jackson_version = "2.19.2"
+    jackson_databind_version = "2.19.2"
+    jackson_databind_nullable_version = "0.2.6"
+}
+
 dependencies {
-    testImplementation platform('org.junit:junit-bom:5.10.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
+//    implementation "com.google.code.findbugs:jsr305:3.0.2"
+//    implementation "com.google.code.gson:gson:$gson_version"
+//    implementation "io.gsonfire:gson-fire:$gson_fire_version"
+//    implementation "com.squareup.okio:okio:$okio_version"
+
+    implementation "io.rest-assured:rest-assured:$rest_assured_version"
+
+    implementation "jakarta.annotation:jakarta.annotation-api:$jakarta_annotation_version"
+    implementation "jakarta.validation:jakarta.validation-api:$jakarta_validation_version"
+
+    implementation "org.hibernate.validator:hibernate-validator:$hibernate_validator_version"
+
+    implementation "com.fasterxml.jackson.core:jackson-core:$jackson_version"
+    implementation "com.fasterxml.jackson.core:jackson-annotations:$jackson_version"
+    implementation "com.fasterxml.jackson.core:jackson-databind:$jackson_databind_version"
+    implementation "com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:$jackson_version"
+    implementation "org.openapitools:jackson-databind-nullable:$jackson_databind_nullable_version"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jackson_version"
+
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation platform("org.junit:junit-bom:$junit_version")
+
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "org.assertj:assertj-core:$assertj_version"
 }
 
 test {
     useJUnitPlatform()
+}
+
+tasks.register('petStoreApiGenerate', GenerateTask) {
+
+    generatorName = 'java'
+    library = 'rest-assured'
+
+    remoteInputSpec = 'https://petstore3.swagger.io/api/v3/openapi.yaml'
+    outputDir = layout.buildDirectory.dir("generated/sources/openapi").map { it.asFile.absolutePath }
+
+    apiPackage = 'demo.testing.api'
+    modelPackage = 'demo.testing.api.model'
+    invokerPackage = 'demo.testing.api.invoker'
+
+    generateModelTests = false
+    generateApiTests = false
+
+    configOptions = [
+            library     : 'rest-assured',
+            useJakartaEe: "true",
+            serializationLibrary: "jackson",
+    ]
+}
+
+tasks.named('compileJava') {
+    dependsOn 'petStoreApiGenerate'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir "$buildDir/generated/sources/openapi/src/main/java"
+        }
+    }
 }
