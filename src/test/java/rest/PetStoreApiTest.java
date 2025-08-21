@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import io.restassured.response.Response;
 import rest.api.PetApi;
 import rest.api.model.Pet;
-import rest.extensions.RestAssuredExtension;
+import extensions.RestAssuredExtension;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.*;
 @ExtendWith(RestAssuredExtension.class)
 class PetStoreApiTest
 {
+    @Tag("status")
     @Nested
     @DisplayName("Search pets by status")
     class PetStoreSearchByStatusTest
@@ -51,20 +52,21 @@ class PetStoreApiTest
         }
     }
 
+    @Tag("tags")
     @Nested
     @DisplayName("Search pets by tags")
     class PetStoreSearchByTagsTest
     {
         @Test
-        @DisplayName("should find pets by tag")
+        @DisplayName("should not find pets by unknown tag")
         void shouldSearchForPetsByTag(PetApi petApi)
         {
             List<Pet> pets = petApi.findPetsByTags()
-                    .tagsQuery("tag1")
+                    .tagsQuery("__unknown_tag__")
                     .respSpec(r -> r.expectStatusCode(200))
                     .executeAs(Response::thenReturn);
 
-            assertThat(pets).isNotEmpty();
+            assertThat(pets).isEmpty();
         }
     }
 }

@@ -54,6 +54,7 @@ dependencies {
     testImplementation platform("org.junit:junit-bom:$junit_version")
 
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.junit.platform:junit-platform-suite-api'
     testImplementation "org.assertj:assertj-core:$assertj_version"
 }
 

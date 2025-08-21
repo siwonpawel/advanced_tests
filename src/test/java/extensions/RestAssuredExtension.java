@@ -1,4 +1,4 @@
-package rest.extensions;
+package extensions;
 
 import java.util.HashMap;
 import java.util.Map;
