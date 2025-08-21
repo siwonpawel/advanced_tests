@@ -3,6 +3,8 @@ import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 plugins {
     id 'java'
     id 'org.openapi.generator' version '7.14.0'
+
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
 }
 
 group = 'demo.testing'
@@ -64,7 +66,7 @@ tasks.register('petStoreApiGenerate', GenerateTask) {
     generatorName = 'java'
     library = 'rest-assured'
 
-    remoteInputSpec = 'https://petstore3.swagger.io/api/v3/openapi.yaml'
+    remoteInputSpec = 'https://petstore.swagger.io/v2/swagger.json'
     outputDir = layout.buildDirectory.dir("generated/sources/openapi").map { it.asFile.absolutePath }
 
     apiPackage = 'demo.testing.api'
@@ -92,3 +94,15 @@ sourceSets {
         }
     }
 }
+
+tasks.register('testShadowJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
+    description = "Create a combined JAR of test classes + test dependencies"
+    group = "build"
+
+    archiveClassifier.set("test-all")
+
+    from sourceSets.test.output
+    configurations = [project.configurations.testRuntimeClasspath]
+}
+
+assemble.dependsOn testShadowJar

@@ -15,14 +15,13 @@ import static org.assertj.core.api.Assertions.*;
 
 class PetStoreApiTest
 {
-
     @Nested
     @DisplayName("Search pets by status")
     class PetStoreSearchTest
     {
         @Test
         @DisplayName("should search for pets by SOLD status")
-        void shouldSearchForPetsByStatus()
+        void shouldSearchForPetsBySoldStatus()
         {
             ApiClient api = ApiClient.api(ApiClient.Config.apiConfig());
 
@@ -30,6 +29,36 @@ class PetStoreApiTest
 
             List<Pet> pets = petApi.findPetsByStatus()
                     .statusQuery(Pet.StatusEnum.SOLD)
+                    .executeAs(Response::thenReturn);
+
+            assertThat(pets).isNotEmpty();
+        }
+
+        @Test
+        @DisplayName("should search for pets by AVAILABLE status")
+        void shouldSearchForPetsByAvailableStatus()
+        {
+            ApiClient api = ApiClient.api(ApiClient.Config.apiConfig());
+
+            PetApi petApi = api.pet();
+
+            List<Pet> pets = petApi.findPetsByStatus()
+                    .statusQuery(Pet.StatusEnum.AVAILABLE)
+                    .executeAs(r -> r.prettyPeek().thenReturn());
+
+            assertThat(pets).isNotEmpty();
+        }
+
+        @Test
+        @DisplayName("should search for pets by PENDING status")
+        void shouldSearchForPetsByPendingStatus()
+        {
+            ApiClient api = ApiClient.api(ApiClient.Config.apiConfig());
+
+            PetApi petApi = api.pet();
+
+            List<Pet> pets = petApi.findPetsByStatus()
+                    .statusQuery(Pet.StatusEnum.PENDING)
                     .executeAs(Response::thenReturn);
 
             assertThat(pets).isNotEmpty();
