@@ -5,14 +5,16 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
-import rest.api.PetApi;
-import rest.api.invoker.ApiClient;
-import rest.api.model.Pet;
 import io.restassured.response.Response;
+import rest.api.PetApi;
+import rest.api.model.Pet;
+import rest.extensions.RestAssuredExtension;
 
 import static org.assertj.core.api.Assertions.*;
 
+@ExtendWith(RestAssuredExtension.class)
 class PetStoreApiTest
 {
     @Nested
@@ -21,12 +23,8 @@ class PetStoreApiTest
     {
         @Test
         @DisplayName("should search for pets by SOLD status")
-        void shouldSearchForPetsBySoldStatus()
+        void shouldSearchForPetsBySoldStatus(PetApi petApi)
         {
-            ApiClient api = ApiClient.api(ApiClient.Config.apiConfig());
-
-            PetApi petApi = api.pet();
-
             List<Pet> pets = petApi.findPetsByStatus()
                     .statusQuery(Pet.StatusEnum.SOLD)
                     .executeAs(Response::thenReturn);
@@ -36,12 +34,8 @@ class PetStoreApiTest
 
         @Test
         @DisplayName("should search for pets by AVAILABLE status")
-        void shouldSearchForPetsByAvailableStatus()
+        void shouldSearchForPetsByAvailableStatus(PetApi petApi)
         {
-            ApiClient api = ApiClient.api(ApiClient.Config.apiConfig());
-
-            PetApi petApi = api.pet();
-
             List<Pet> pets = petApi.findPetsByStatus()
                     .statusQuery(Pet.StatusEnum.AVAILABLE)
                     .executeAs(Response::thenReturn);
@@ -51,12 +45,8 @@ class PetStoreApiTest
 
         @Test
         @DisplayName("should search for pets by PENDING status")
-        void shouldSearchForPetsByPendingStatus()
+        void shouldSearchForPetsByPendingStatus(PetApi petApi)
         {
-            ApiClient api = ApiClient.api(ApiClient.Config.apiConfig());
-
-            PetApi petApi = api.pet();
-
             List<Pet> pets = petApi.findPetsByStatus()
                     .statusQuery(Pet.StatusEnum.PENDING)
                     .executeAs(Response::thenReturn);
