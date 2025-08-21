@@ -6,6 +6,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import io.restassured.response.Response;
 import rest.api.PetApi;
@@ -21,34 +23,12 @@ class PetStoreApiTest
     @DisplayName("Search pets by status")
     class PetStoreSearchTest
     {
-        @Test
-        @DisplayName("should search for pets by SOLD status")
-        void shouldSearchForPetsBySoldStatus(PetApi petApi)
+        @ParameterizedTest(name = "should search for pets by {0} status")
+        @EnumSource(Pet.StatusEnum.class)
+        void shouldSearchForPetsByStatus(Pet.StatusEnum status, PetApi petApi)
         {
             List<Pet> pets = petApi.findPetsByStatus()
-                    .statusQuery(Pet.StatusEnum.SOLD)
-                    .executeAs(Response::thenReturn);
-
-            assertThat(pets).isNotEmpty();
-        }
-
-        @Test
-        @DisplayName("should search for pets by AVAILABLE status")
-        void shouldSearchForPetsByAvailableStatus(PetApi petApi)
-        {
-            List<Pet> pets = petApi.findPetsByStatus()
-                    .statusQuery(Pet.StatusEnum.AVAILABLE)
-                    .executeAs(Response::thenReturn);
-
-            assertThat(pets).isNotEmpty();
-        }
-
-        @Test
-        @DisplayName("should search for pets by PENDING status")
-        void shouldSearchForPetsByPendingStatus(PetApi petApi)
-        {
-            List<Pet> pets = petApi.findPetsByStatus()
-                    .statusQuery(Pet.StatusEnum.PENDING)
+                    .statusQuery(status)
                     .executeAs(Response::thenReturn);
 
             assertThat(pets).isNotEmpty();
