@@ -69,9 +69,9 @@ tasks.register('petStoreApiGenerate', GenerateTask) {
     remoteInputSpec = 'https://petstore.swagger.io/v2/swagger.json'
     outputDir = layout.buildDirectory.dir("generated/sources/openapi").map { it.asFile.absolutePath }
 
-    apiPackage = 'demo.testing.api'
-    modelPackage = 'demo.testing.api.model'
-    invokerPackage = 'demo.testing.api.invoker'
+    apiPackage = 'rest.api'
+    modelPackage = 'rest.api.model'
+    invokerPackage = 'rest.api.invoker'
 
     generateModelTests = false
     generateApiTests = false
@@ -101,7 +101,9 @@ tasks.register('testShadowJar', com.github.jengelman.gradle.plugins.shadow.tasks
 
     archiveClassifier.set("test-all")
 
+    from sourceSets.main.output
     from sourceSets.test.output
+
     configurations = [project.configurations.testRuntimeClasspath]
 }
 

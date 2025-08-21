@@ -1,4 +1,4 @@
-package demo.testing;
+package rest;
 
 import java.util.List;
 
@@ -6,9 +6,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import demo.testing.api.PetApi;
-import demo.testing.api.invoker.ApiClient;
-import demo.testing.api.model.Pet;
+import rest.api.PetApi;
+import rest.api.invoker.ApiClient;
+import rest.api.model.Pet;
 import io.restassured.response.Response;
 
 import static org.assertj.core.api.Assertions.*;
@@ -44,7 +44,7 @@ class PetStoreApiTest
 
             List<Pet> pets = petApi.findPetsByStatus()
                     .statusQuery(Pet.StatusEnum.AVAILABLE)
-                    .executeAs(r -> r.prettyPeek().thenReturn());
+                    .executeAs(Response::thenReturn);
 
             assertThat(pets).isNotEmpty();
         }
